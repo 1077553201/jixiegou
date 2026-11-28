@@ -1,0 +1,632 @@
+PowerShell 7.7.0
+PS C:\Windows\System32> ssh firefly@192.168.234.1
+The authenticity of host '192.168.234.1 (192.168.234.1)' can't be established.
+ED25519 key fingerprint is SHA256:KAWlU58IBl9+t+I9qIAIBTj6XLL4e2C4butEI/ZtMhE.
+This key is not known by any other names.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+Warning: Permanently added '192.168.234.1' (ED25519) to the list of known hosts.
+firefly@192.168.234.1's password:
+ _____ _           __ _
+|  ___(_)_ __ ___ / _| |_   _
+| |_  | | '__/ _ \ |_| | | | |
+|  _| | | | |  __/  _| | |_| |
+|_|   |_|_|  \___|_| |_|\__, |
+                        |___/
+Welcome to Ubuntu 22.04.4 LTS (GNU/Linux 5.10.160-rt78-preempt aarch64)
+
+ * Documentation:  http://wiki.t-firefly.com
+ * Management:     http://www.t-firefly.com
+
+System information as of Wed Apr 15 20:34:20 CST 2026
+
+System load:   7.73 4.13 1.66   Up time:       2 min            Local users:   2
+Memory usage:  13 % of 7914MB   IP:
+Usage of /:    11% of 33G
+
+Last login: Mon Nov 24 15:49:50 2025 from 192.168.234.6
+firefly@firefly:~$ hostnamectl
+ Static hostname: firefly
+       Icon name: computer
+      Machine ID: 27ffee642db34359813d366b23076ea1
+         Boot ID: f527149975a64cf5928e49aa45fda123
+Operating System: Ubuntu 22.04.4 LTS
+          Kernel: Linux 5.10.160-rt78-preempt
+    Architecture: arm64
+firefly@firefly:~$ lscpu
+Architecture:           aarch64
+  CPU op-mode(s):       32-bit, 64-bit
+  Byte Order:           Little Endian
+CPU(s):                 8
+  On-line CPU(s) list:  0-7
+Vendor ID:              ARM
+  Model name:           Cortex-A55
+    Model:              0
+    Thread(s) per core: 1
+    Core(s) per socket: 4
+    Socket(s):          1
+    Stepping:           r2p0
+    CPU max MHz:        1800.0000
+    CPU min MHz:        408.0000
+    BogoMIPS:           48.00
+    Flags:              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimd
+                        dp
+  Model name:           Cortex-A76
+    Model:              0
+    Thread(s) per core: 1
+    Core(s) per socket: 2
+    Socket(s):          2
+    Stepping:           r4p0
+    CPU max MHz:        2352.0000
+    CPU min MHz:        408.0000
+    BogoMIPS:           48.00
+    Flags:              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimd
+                        dp
+Caches (sum of all):
+  L1d:                  384 KiB (8 instances)
+  L1i:                  384 KiB (8 instances)
+  L2:                   2.5 MiB (8 instances)
+  L3:                   3 MiB (1 instance)
+Vulnerabilities:
+  Itlb multihit:        Not affected
+  L1tf:                 Not affected
+  Mds:                  Not affected
+  Meltdown:             Not affected
+  Mmio stale data:      Not affected
+  Retbleed:             Not affected
+  Spec store bypass:    Mitigation; Speculative Store Bypass disabled via prctl
+  Spectre v1:           Mitigation; __user pointer sanitization
+  Spectre v2:           Mitigation; CSV2, BHB
+  Srbds:                Not affected
+  Tsx async abort:      Not affected
+firefly@firefly:~$ sudo dmidecode -t baseboard / sudo dmidecode -t bios
+sudo: dmidecode: command not found
+firefly@firefly:~$ tr -d '\0' < /proc/device-tree/model; echo
+Firefly AIO-3588SJD4 HDMI(Linux)
+firefly@firefly:~$ cat /sys/firmware/devicetree/base/model; echo
+Firefly AIO-3588SJD4 HDMI(Linux)
+firefly@firefly:~$ grep -E "Hardware|Model|Revision" /proc/cpuinfo
+firefly@firefly:~$ cat /sys/class/dmi/id/product_name
+cat: /sys/class/dmi/id/product_name: No such file or directory
+firefly@firefly:~$ cat /sys/class/dmi/id/board_vendor
+cat: /sys/class/dmi/id/board_vendor: No such file or directory
+firefly@firefly:~$ cat /sys/class/dmi/id/board_name
+cat: /sys/class/dmi/id/board_name: No such file or directory
+firefly@firefly:~$ sudo dmidecode -t baseboard
+sudo: dmidecode: command not found
+firefly@firefly:~$ hostnamectl | grep -iE "Hardware|Architecture"
+    Architecture: arm64
+firefly@firefly:~$ [ -f /proc/device-tree/model ] && (tr -d '\0' < /proc/device-tree/model; echo) || cat /sys/class/dmi/id/product_name /sys/class/dmi/id/board_name 2>/dev/null
+Firefly AIO-3588SJD4 HDMI(Linux)
+firefly@firefly:~$ # 查看内核启动时识别到的硬件平台和芯片
+dmesg | grep -iE "machine|board|soc|rockchip|allwinner|amlogic|raspberry|tegra" | head -n 20
+[    0.000000] Machine model: Firefly AIO-3588SJD4 HDMI(Linux)
+[    0.149265] rockchip-gpio fd8a0000.gpio: probed /pinctrl/gpio@fd8a0000
+[    0.150108] rockchip-gpio fec20000.gpio: probed /pinctrl/gpio@fec20000
+[    0.150907] rockchip-gpio fec30000.gpio: probed /pinctrl/gpio@fec30000
+[    0.151727] rockchip-gpio fec40000.gpio: probed /pinctrl/gpio@fec40000
+[    0.152572] rockchip-gpio fec50000.gpio: probed /pinctrl/gpio@fec50000
+[    0.153219] rockchip-pinctrl pinctrl: probed pinctrl
+[    0.442138] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up vdpu-supply from device tree
+[    0.442163] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up vdpu-supply property in node /power-management@fd8d8000/power-controller failed
+[    0.442453] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up rga30-supply from device tree
+[    0.442476] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up rga30-supply property in node /power-management@fd8d8000/power-controller failed
+[    0.442706] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up rga31-supply from device tree
+[    0.442728] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up rga31-supply property in node /power-management@fd8d8000/power-controller failed
+[    0.444271] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up venc0-supply from device tree
+[    0.444293] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up venc0-supply property in node /power-management@fd8d8000/power-controller failed
+[    0.444520] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up vcodec-supply from device tree
+[    0.444542] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up vcodec-supply property in node /power-management@fd8d8000/power-controller failed
+[    0.444621] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up venc1-supply from device tree
+[    0.444643] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up venc1-supply property in node /power-management@fd8d8000/power-controller failed
+[    0.444986] rockchip-pm-domain fd8d8000.power-management:power-controller: Looking up rkvdec0-supply from device tree
+firefly@firefly:~$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           7.7Gi       1.0Gi       5.1Gi       196Mi       1.6Gi       6.4Gi
+Swap:             0B          0B          0B
+firefly@firefly:~$ lsblk
+NAME         MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS
+mmcblk0      179:0    0 58.3G  0 disk
+├─mmcblk0p1  179:1    0    8M  0 part
+├─mmcblk0p2  179:2    0    4M  0 part
+├─mmcblk0p3  179:3    0  256M  0 part /boot
+├─mmcblk0p4  179:4    0  128M  0 part
+├─mmcblk0p5  179:5    0   32M  0 part
+├─mmcblk0p6  179:6    0   24G  0 part /root-ro
+└─mmcblk0p7  179:7    0 33.8G  0 part /userdata
+mmcblk0boot0 179:32   0    4M  1 disk
+mmcblk0boot1 179:64   0    4M  1 disk
+firefly@firefly:~$ df -h
+Filesystem           Size  Used Avail Use% Mounted on
+tmpfs                792M  1.8M  790M   1% /run
+/dev/mmcblk0p6       6.9G  6.5G  407M  95% /root-ro
+/dev/mmcblk0p7        33G  3.7G   28G  12% /userdata
+overlayroot           33G  3.7G   28G  12% /
+/root/dev/mmcblk0p3  224M   73M  134M  36% /boot
+tmpfs                3.9G   17M  3.9G   1% /dev/shm
+tmpfs                5.0M  4.0K  5.0M   1% /run/lock
+tmpfs                792M   64K  792M   1% /run/user/1000
+tmpfs                792M   52K  792M   1% /run/user/0
+firefly@firefly:~$ ls -l /dev/ttyS* /dev/ttyUSB* /dev/ttyACM* 2>/dev/null
+crw-rw---- 1 root dialout   4, 65 Apr 15 20:31  /dev/ttyS1
+crw-rw---- 1 root dialout   4, 67 Apr 15 20:31  /dev/ttyS3
+crw-rw---- 1 root dialout   4, 72 Apr 15 20:31  /dev/ttyS8
+crw-rw---- 1 root dialout   4, 73 Apr 15 20:31  /dev/ttyS9
+crw-rw---- 1 root dialout 188,  0 Apr 15 20:31  /dev/ttyUSB0
+firefly@firefly:~$ dmesg | grep -i tty
+[    0.000000] Kernel command line: storagemedia=emmc androidboot.storagemedia=emmc androidboot.mode=normal  dsi-1=2 storagenode=/mmc@fe2e0000 androidboot.verifiedbootstate=orange ro rootwait nosoftlockup earlycon=uart8250,mmio32,0xfeb50000 console=ttyFIQ0 irqchip.gicv3_pseudo_nmi=0 root=PARTLABEL=rootfs rootfstype=ext4 overlayroot=device:dev=PARTLABEL=userdata,fstype=ext4,mkfs=1 coherent_pool=1m systemd.gpt_auto=0 cgroup_enable=memory swapaccount=1 net.ifnames=0 mce=ignore_ce skew_tick=1 isolcpus=7 nohz_full=7 comm-10/16/2025 androidboot.fwver=ddr-v1.15-d5483af87d,spl-v1.13,bl31-v1.44,bl32-v1.15,uboot--boot
+[    0.093752] Registered FIQ tty driver
+[    0.438722] printk: console [ttyFIQ0] enabled
+[    0.439644] Registered fiq debugger ttyFIQ0
+[    0.998998] feb40000.serial: ttyS1 at MMIO 0xfeb40000 (irq = 111, base_baud = 1500000) is a 16550A
+[    0.999285] feb60000.serial: ttyS3 at MMIO 0xfeb60000 (irq = 112, base_baud = 1500000) is a 16550A
+[    0.999507] febb0000.serial: ttyS8 at MMIO 0xfebb0000 (irq = 113, base_baud = 1500000) is a 16550A
+[    0.999737] febc0000.serial: ttyS9 at MMIO 0xfebc0000 (irq = 114, base_baud = 1500000) is a 16550A
+[    1.506750] Bluetooth: RFCOMM TTY layer initialized
+[    1.572533] printk: console [ttyFIQ0]: printing thread started
+[    2.127138] usb 1-1.2: ch341-uart converter now attached to ttyUSB0
+[    4.778849] systemd[1]: Created slice Slice /system/serial-getty.
+[   11.986216] ttyFIQ ttyFIQ0: tty_port_close_start: tty->count = 1 port count = 2
+firefly@firefly:~$ ip a
+1: lo: <LOOPBACK,MULTICAST,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: dummy0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ether 02:f3:ab:a2:12:2d brd ff:ff:ff:ff:ff:ff
+3: eth0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc mq state DOWN group default qlen 1000
+    link/ether f6:e1:43:e6:54:7f brd ff:ff:ff:ff:ff:ff
+4: wlan0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc mq state DOWN group default qlen 3000
+    link/ether fc:23:cd:9b:0a:7c brd ff:ff:ff:ff:ff:ff
+5: p2p0: <BROADCAST,MULTICAST> mtu 1500 qdisc noop state DOWN group default qlen 1000
+    link/ether fe:23:cd:9b:0a:7c brd ff:ff:ff:ff:ff:ff
+6: ap0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether fa:23:cd:9b:0a:7c brd ff:ff:ff:ff:ff:ff
+    inet 192.168.234.1/24 scope global ap0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::f823:cdff:fe9b:a7c/64 scope link
+       valid_lft forever preferred_lft forever
+firefly@firefly:~$ ip -details link show type can
+firefly@firefly:~$ lsusb
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 006 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+Bus 002 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 005 Device 001: ID 1d6b:0001 Linux Foundation 1.1 root hub
+Bus 001 Device 004: ID 1a86:7523 QinHeng Electronics CH340 serial converter
+Bus 001 Device 003: ID 0e8d:7663 MediaTek Inc. Wireless_Device
+Bus 001 Device 002: ID 1a86:8091 QinHeng Electronics USB HUB
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+firefly@firefly:~$ lsusb -t
+/:  Bus 06.Port 1: Dev 1, Class=root_hub, Driver=ohci-platform/1p, 12M
+/:  Bus 05.Port 1: Dev 1, Class=root_hub, Driver=ohci-platform/1p, 12M
+/:  Bus 04.Port 1: Dev 1, Class=root_hub, Driver=xhci-hcd/1p, 5000M
+/:  Bus 03.Port 1: Dev 1, Class=root_hub, Driver=xhci-hcd/1p, 480M
+/:  Bus 02.Port 1: Dev 1, Class=root_hub, Driver=ehci-platform/1p, 480M
+/:  Bus 01.Port 1: Dev 1, Class=root_hub, Driver=ehci-platform/1p, 480M
+    |__ Port 1: Dev 2, If 0, Class=Hub, Driver=hub/4p, 480M
+        |__ Port 1: Dev 3, If 0, Class=Wireless, Driver=, 480M
+        |__ Port 1: Dev 3, If 1, Class=Wireless, Driver=, 480M
+        |__ Port 1: Dev 3, If 2, Class=Vendor Specific Class, Driver=wlan, 480M
+        |__ Port 2: Dev 4, If 0, Class=Vendor Specific Class, Driver=ch341, 12M
+firefly@firefly:~$ ls -l /dev/i2c-* /dev/spidev* /dev/video* 2>/dev/null
+crw-rw----  1 root i2c    89,  0 Apr 15 20:31 /dev/i2c-0
+crw-rw----  1 root i2c    89, 10 Apr 15 20:31 /dev/i2c-10
+crw-rw----  1 root i2c    89,  2 Apr 15 20:31 /dev/i2c-2
+crw-rw----  1 root i2c    89,  6 Apr 15 20:31 /dev/i2c-6
+crw-rw----  1 root i2c    89,  7 Apr 15 20:31 /dev/i2c-7
+crw-rw----  1 root i2c    89,  9 Apr 15 20:31 /dev/i2c-9
+crw-------  1 root root  153,  0 Apr 15 20:31 /dev/spidev0.0
+crw-------  1 root root  153,  1 Apr 15 20:31 /dev/spidev0.1
+crw-rw----+ 1 root video  81,  0 Apr 15 20:31 /dev/video0
+crw-rw----+ 1 root video  81,  1 Apr 15 20:31 /dev/video1
+crw-rw----+ 1 root video  81, 10 Apr 15 20:31 /dev/video10
+crw-rw----+ 1 root video  81, 11 Apr 15 20:31 /dev/video11
+crw-rw----+ 1 root video  81, 12 Apr 15 20:31 /dev/video12
+crw-rw----+ 1 root video  81, 13 Apr 15 20:31 /dev/video13
+crw-rw----+ 1 root video  81, 14 Apr 15 20:31 /dev/video14
+crw-rw----+ 1 root video  81, 15 Apr 15 20:31 /dev/video15
+crw-rw----+ 1 root video  81, 16 Apr 15 20:31 /dev/video16
+crw-rw----+ 1 root video  81, 17 Apr 15 20:31 /dev/video17
+crw-rw----+ 1 root video  81, 18 Apr 15 20:31 /dev/video18
+crw-rw----+ 1 root video  81, 19 Apr 15 20:31 /dev/video19
+crw-rw----+ 1 root video  81,  2 Apr 15 20:31 /dev/video2
+crw-rw----+ 1 root video  81,  3 Apr 15 20:31 /dev/video3
+crw-rw----+ 1 root video  81,  4 Apr 15 20:31 /dev/video4
+crw-rw----+ 1 root video  81,  5 Apr 15 20:31 /dev/video5
+crw-rw----+ 1 root video  81,  6 Apr 15 20:31 /dev/video6
+crw-rw----+ 1 root video  81,  7 Apr 15 20:31 /dev/video7
+crw-rw----+ 1 root video  81,  8 Apr 15 20:31 /dev/video8
+crw-rw----+ 1 root video  81,  9 Apr 15 20:31 /dev/video9
+-rw-rw----  1 root video       4 Apr 15 20:31 /dev/video-dec0
+-rw-rw----  1 root video       4 Apr 15 20:31 /dev/video-enc0
+firefly@firefly:~$ systemctl list-units --type=service --state=running
+  UNIT                         LOAD   ACTIVE SUB     DESCRIPTION
+  accounts-daemon.service      loaded active running Accounts Service
+  adbd.service                 loaded active running Adbd for linux
+  avahi-daemon.service         loaded active running Avahi mDNS/DNS-SD Stack
+  bluetooth.service            loaded active running Bluetooth service
+  cron.service                 loaded active running Regular background program processing daemon
+  dbus.service                 loaded active running D-Bus System Message Bus
+  getty@tty1.service           loaded active running Getty on tty1
+  hostapd.service              loaded active running Access point and authentication server for Wi-Fi and Ethernet
+  iio-sensor-proxy.service     loaded active running IIO Sensor Proxy service
+  isc-dhcp-server.service      loaded active running ISC DHCP IPv4 server
+  lightdm.service              loaded active running Light Display Manager
+  ModemManager.service         loaded active running Modem Manager
+  NetworkManager.service       loaded active running Network Manager
+  polkit.service               loaded active running Authorization Manager
+  rkaiq_3A.service             loaded active running Enable Rockchip camera engine rkaiq
+  rknn_server.service          loaded active running start rknn_server service
+  robot-ap.service             loaded active running Provide AP hotspot services
+  robot-launch.service         loaded active running Run robot-launch at startup
+  robot-start.service          loaded active running Run robot_auto_run.sh script at startup
+  rsyslog.service              loaded active running System Logging Service
+  serial-getty@ttyFIQ0.service loaded active running Serial Getty on ttyFIQ0
+  ssh.service                  loaded active running OpenBSD Secure Shell server
+  systemd-journald.service     loaded active running Journal Service
+  systemd-logind.service       loaded active running User Login Management
+  systemd-resolved.service     loaded active running Network Name Resolution
+  systemd-udevd.service        loaded active running Rule-based Manager for Device Events and Files
+  udisks2.service              loaded active running Disk Manager
+  upower.service               loaded active running Daemon for power management
+  user@0.service               loaded active running User Manager for UID 0
+  user@1000.service            loaded active running User Manager for UID 1000
+  vsftpd.service               loaded active running vsftpd FTP server
+  wpa_supplicant.service       loaded active running WPA supplicant
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+32 loaded units listed.
+
+firefly@firefly:~$ top -b -n 1 | head -n 25
+top - 20:51:32 up 20 min,  3 users,  load average: 10.63, 9.41, 6.97
+Tasks: 383 total,   2 running, 381 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 16.4 us,  8.8 sy,  0.0 ni, 73.6 id,  0.0 wa,  0.0 hi,  1.3 si,  0.0 st
+MiB Mem :   7914.8 total,   5161.7 free,   1041.1 used,   1712.0 buff/cache
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   6595.6 avail Mem
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   1687 root      20   0 2435696  49232  32640 S  52.6   0.6   7:10.49 dog_task
+   1471 root      20   0 4736284 163532  85992 S  42.1   2.0   9:48.47 component_conta
+   2029 root       1 -19 1466184 205928 108972 S  21.1   2.5   3:24.71 detection_2d_no
+    991 root      20   0  663892  11832   8040 S  10.5   0.1   1:53.68 imu_daemon
+   1014 root      20   0  663500  11100   7212 S  10.5   0.1   2:29.69 spline_daemon
+   1266 root       1 -19 1044072 157588 150412 S  10.5   1.9   2:16.40 mc_ctrl
+   1473 root      20   0  712204  30892  19040 S  10.5   0.4   0:35.87 navigo_error_ag
+   1953 root     -21   0  836228  38056  30308 S  10.5   0.5   1:21.17 video_stream
+     20 root      -2   0       0      0      0 S   5.3   0.0   0:04.50 rcuc/1
+     34 root      -2   0       0      0      0 S   5.3   0.0   0:04.66 rcuc/3
+     56 root      20   0       0      0      0 S   5.3   0.0   0:07.53 ksoftirqd/6
+    226 root     -51   0       0      0      0 R   5.3   0.0   0:44.23 irq/102-fea1000
+    257 root     -51   0       0      0      0 S   5.3   0.0   0:21.68 irq/19-ehci_hcd
+    306 root     -51   0       0      0      0 S   5.3   0.0   0:11.46 irq/34-s-rga3_c
+    666 root      20   0  426616  15952   5148 S   5.3   0.2   0:15.68 rkaiq_3A_server
+   1017 root      20   0 1258648  22024  15972 S   5.3   0.3   0:16.94 mediamtx
+   1239 root      20   0 1131228  34688  24200 S   5.3   0.4   0:30.45 tf_manager
+   6497 root      20   0       0      0      0 I   5.3   0.0   0:00.76 kworker/5:0-pm
+firefly@firefly:~$ sudo lsof /dev/ttyS* /dev/ttyUSB* /dev/spidev* 2>/dev/null
+COMMAND    PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+imu_daemo  991 root   37u   CHR   4,65      0t0   92 /dev/ttyS1
+spline_da 1014 root   49u   CHR  153,0      0t0  116 /dev/spidev0.0
+spline_da 1014 root   50u   CHR  153,1      0t0  117 /dev/spidev0.1
+dog_task  1687 root   52u   CHR   4,67      0t0   93 /dev/ttyS3
+dog_task  1687 root   53u   CHR  188,0      0t0  200 /dev/ttyUSB0
+firefly@firefly:~$ systemctl cat robot-start.service robot-launch.service
+# /etc/systemd/system/robot-start.service
+[Unit]
+Description=Run robot_auto_run.sh script at startup
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/robot_auto_run.sh
+ExecStop=/usr/local/bin/robot_auto_run_stop.sh
+Restart=always
+User=root
+
+[Install]
+WantedBy=multi-user.target
+
+# /etc/systemd/system/robot-launch.service
+[Unit]
+Description=Run robot-launch at startup
+After=network.target
+
+[Service]
+ExecStart=robot-launch server
+ExecStop=/usr/local/bin/robot_launch_stop.sh
+TimeoutStopSec=5s
+Restart=always
+User=root
+Environment="ROBOT_HOME=/home/firefly"
+Environment="ROBOT_LOG_DIR=/userdata/log"
+
+[Install]
+WantedBy=multi-user.target
+lines 2-30/30 (END)
+
+firefly@firefly:~$
+firefly@firefly:~$ ls /opt/ros/
+humble
+firefly@firefly:~$ source /opt/ros/*/setup.bash 2>/dev/null && ros2 topic list
+Failed opening file /home/firefly/.ros/log/python3.log for writing: Permission denied
+firefly@firefly:~$ ps aux | grep -E "mediamtx|imu_daemon|spline_daemon|mc_ctrl"
+root         989  0.0  0.0  13888  3024 ?        S    20:31   0:00 bash /opt/app_launch/start_imu_daemon.sh
+root         991  9.4  0.1 663892 11832 ?        Sl   20:31   2:18 imu_daemon
+root        1006  0.0  0.0  13888  3012 ?        S    20:31   0:00 bash /opt/app_launch/start_spline_daemon.sh
+root        1014 12.4  0.1 663500 11100 ?        Sl   20:31   3:02 spline_daemon
+root        1017  1.3  0.2 1258648 22284 ?       Sl   20:31   0:19 ./mediamtx
+root        1266 11.3  1.9 1044072 157588 ?      S<l  20:31   2:45 ./mc_ctrl r
+firefly    18923  0.0  0.0  13196  1972 pts/0    S+   20:55   0:00 grep --color=auto -E mediamtx|imu_daemon|spline_daemon|mc_ctrl
+firefly@firefly:~$ ROS_LOG_DIR=/tmp bash -c "source /opt/ros/humble/setup.bash && ros2 topic list"
+/behavior_server/transition_event
+/bt_navigator/transition_event
+/clean_obstacles_around_goal
+/cmd_vel
+/cmd_vel_nav
+/cmd_vel_smoothed
+/cmd_vel_with_mc_trajectory
+/collision_monitor/transition_event
+/controller_server/transition_event
+/curvature_lookahead_point
+/diagnostics
+/diagnostics/nav_error
+/diagnostics/nav_error_clear
+/diagnostics/nav_error_primary
+/diagnostics/nav_error_report
+/diagnostics/nav_errors
+/diagnostics/nav_lifecycle/behavior_server/state
+/diagnostics/nav_lifecycle/bt_navigator/state
+/diagnostics/nav_lifecycle/collision_monitor/state
+/diagnostics/nav_lifecycle/controller_server/state
+/diagnostics/nav_lifecycle/map_server/state
+/diagnostics/nav_lifecycle/planner_server/state
+/diagnostics/nav_lifecycle/velocity_optimizer/state
+/diagnostics/nav_lifecycle/waypoint_follower/state
+/each_expansion_step_planner_goal
+/electronic_fence
+/electronic_map
+/exploration_map
+/fault_info
+/front_end_exploration_traj_visualization
+/front_end_shot_traj_visualization
+/front_end_traj_visualization
+/global_costmap/costmap
+/global_costmap/costmap_raw
+/global_costmap/costmap_updates
+/global_costmap/footprint
+/global_costmap/global_costmap/transition_event
+/global_costmap/published_footprint
+/grouped_frontiers_map
+/hybrid_astar_exploration_points
+/include_frontiers_map
+/is_rotating_to_heading
+/joint_states/gui_cmd
+/joint_states/mc
+/laser_scan
+/local_costmap/costmap
+/local_costmap/costmap_raw
+/local_costmap/costmap_updates
+/local_costmap/footprint
+/local_costmap/local_costmap/transition_event
+/local_costmap/published_footprint
+/local_costmap/published_goal_safe_area
+/local_costmap_controller/costmap
+/local_costmap_controller/costmap_raw
+/local_costmap_controller/costmap_updates
+/local_costmap_controller/footprint
+/local_costmap_controller/local_costmap_controller/transition_event
+/local_costmap_controller/published_footprint
+/local_costmap_controller/published_goal_safe_area
+/local_map_boxes
+/lookahead_collision_arc
+/lookahead_point
+/map
+/map_server/transition_event
+/mode_switch_cmd
+/monitor
+/motor_cmd
+/navigation_state
+/odom/current_pose
+/optimal_trajectory
+/parameter_events
+/perception/detection2d
+/perception/detection3d
+/perception/image_raw/compressed
+/perception/image_vis/compressed
+/perception/target3d
+/planner_debug_info
+/planner_server/transition_event
+/predicted_paths
+/predicted_points
+/received_global_plan
+/rosout
+/safe_drive_corridor
+/set_desired_angular_vel_z
+/set_desired_linear_vel_x
+/set_desired_linear_vel_y
+/set_lookahead_distance
+/speed_limit
+/start_end_sampling_points
+/start_end_visualization
+/start_navigation
+/tf
+/tf_static
+/topo_graph
+/track_setting
+/trajectories
+/transformed_global_plan
+/uwb_id
+/velocity_optimizer/transition_event
+/waypoint_follower/transition_event
+firefly@firefly:~$ cat /usr/local/bin/robot_auto_run.sh
+#!/bin/bash
+
+/usr/sbin/iw reg set CN
+echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
+echo performance > /sys/devices/system/cpu/cpufreq/policy4/scaling_governor
+echo performance > /sys/devices/system/cpu/cpufreq/policy6/scaling_governor
+
+bash /opt/app_launch/start_v4l2loopback.sh
+
+while true
+do
+    sleep 1
+done
+
+firefly@firefly:~$ ls -la /opt/app_launch/
+total 40824
+drwxr-xr-x 2 root root     4096 Oct 16 16:10 .
+drwxr-xr-x 1 root root     4096 Oct 16 16:10 ..
+-rw-r--r-- 1 root root     1764 Oct 10  2025 delete_log.sh
+-rw-r--r-- 1 root root      962 Oct 10  2025 echo_nav_cmd_bridge.sh
+-rw-r--r-- 1 root root      132 Oct 10  2025 echo_nav_cmd.sh
+-rw-r--r-- 1 root root     2816 Oct 10  2025 launch_dog_task.env
+-rw-r--r-- 1 root root     2495 Oct 10  2025 launch_monitor.env
+-rw-r--r-- 1 root root     4659 Oct 10  2025 launch_ros.env
+-rwxr-xr-x 1 root root 41463211 Oct 10  2025 mediamtx
+-rw-r--r-- 1 root root    28186 Oct 10  2025 mediamtx.yml
+-rw-r--r-- 1 root root     5745 Oct 10  2025 .robot_egg_launch-nav.yaml
+-rw-r--r-- 1 root root     5756 Oct 10  2025 .robot_egg_launch-roamerx-bridge-hardsync.yaml
+-rw-r--r-- 1 root root     5753 Oct 10  2025 .robot_egg_launch-roamerx-bridge.yaml
+-rw-r--r-- 1 root root     5749 Oct 10  2025 .robot_egg_launch-roamerx-hardsync.yaml
+-rw-r--r-- 1 root root     5746 Oct 10  2025 .robot_egg_launch-roamerx.yaml
+-rw-r--r-- 1 root root     5767 Oct 10  2025 .robot_egg_launch-xgwheavy-nav.yaml
+-rw-r--r-- 1 root root     5767 Oct 10  2025 .robot_egg_launch-xgwheavy-roamerx.yaml
+-rw-r--r-- 1 root root     5767 Oct 10  2025 .robot_egg_launch-xgwheavy.yaml
+-rw-r--r-- 1 root root     5765 Oct 10  2025 .robot_egg_launch-xgwhspd-nav.yaml
+-rw-r--r-- 1 root root     5765 Oct 10  2025 .robot_egg_launch-xgwhspd-roamerx.yaml
+-rw-r--r-- 1 root root     5765 Oct 10  2025 .robot_egg_launch-xgwhspd.yaml
+-rw-r--r-- 1 root root     5753 Oct 10  2025 .robot_egg_launch-xgw-nav.yaml
+-rw-r--r-- 1 root root     5753 Oct 10  2025 .robot_egg_launch-xgw-roamerx.yaml
+-rw-r--r-- 1 root root     5753 Oct 10  2025 .robot_egg_launch-xgw.yaml
+-rw-r--r-- 1 root root     5745 Oct 10  2025 .robot_egg_launch.yaml
+-rw-r--r-- 1 root root     6020 Oct 10  2025 .robot_egg_launch-zgws-nav.yaml
+-rw-r--r-- 1 root root     6020 Oct 10  2025 .robot_egg_launch-zgws-roamerx.yaml
+-rw-r--r-- 1 root root     6020 Oct 10  2025 .robot_egg_launch-zgws.yaml
+-rw-r--r-- 1 root root     1254 Oct 10  2025 start_app_node.sh
+-rw-r--r-- 1 root root       64 Oct 10  2025 start_bag_record.sh
+-rw-r--r-- 1 root root      146 Oct 10  2025 start_camera_calibration.sh
+-rw-r--r-- 1 root root      561 Oct 10  2025 start_det_inference.sh
+-rw-r--r-- 1 root root       28 Oct 10  2025 start_device_check.sh
+-rw-r--r-- 1 root root      138 Oct 10  2025 start_dog_task.sh
+-rw-r--r-- 1 root root      143 Oct 10  2025 start_dog_task_xgwheavy.sh
+-rw-r--r-- 1 root root      142 Oct 10  2025 start_dog_task_xgwhspd.sh
+-rw-r--r-- 1 root root      138 Oct 10  2025 start_dog_task_xgw.sh
+-rw-r--r-- 1 root root      193 Oct 10  2025 start_ecal2ros.sh
+-rw-r--r-- 1 root root       89 Oct 10  2025 start_forward.sh
+-rw-r--r-- 1 root root     7314 Oct 10  2025 start_gpsd_chrony.sh
+-rw-r--r-- 1 root root       38 Oct 10  2025 start_imu_daemon.sh
+-rw-r--r-- 1 root root       29 Oct 10  2025 start_init_control.sh
+-rw-r--r-- 1 root root     1415 Oct 10  2025 start_lcm.sh
+-rw-r--r-- 1 root root      239 Oct 10  2025 start_linuxptp.sh
+-rw-r--r-- 1 root root      128 Oct 10  2025 start_media_server.sh
+-rw-r--r-- 1 root root      682 Oct 10  2025 start_motion_control.sh
+-rw-r--r-- 1 root root      775 Oct 10  2025 start_motion_control_xgw.sh
+-rw-r--r-- 1 root root      783 Oct 10  2025 start_motion_control_zgws.sh
+-rw-r--r-- 1 root root      170 Oct 10  2025 start_navigation.sh
+-rw-r--r-- 1 root root       91 Oct 10  2025 start_pose_calibration.sh
+-rw-r--r-- 1 root root      777 Oct 10  2025 start_push_ffmedia.sh
+-rw-r--r-- 1 root root      403 Oct 10  2025 start_push_video.sh
+-rw-r--r-- 1 root root       40 Oct 10  2025 start_spline_daemon.sh
+-rw-r--r-- 1 root root       52 Oct 10  2025 start_spline_daemon_xgwheavy.sh
+-rw-r--r-- 1 root root       40 Oct 10  2025 start_spline_daemon_xgwhspd.sh
+-rw-r--r-- 1 root root       81 Oct 10  2025 start_zenoh_route.sh
+-rw-r--r-- 1 root root      467 Oct 10  2025 start_zero_calibration.sh
+firefly@firefly:~$ sudo ls -l /proc/$(pgrep mediamtx)/cwd
+lrwxrwxrwx 1 root root 0 Apr 15 20:31 /proc/1017/cwd -> /opt/app_launch
+firefly@firefly:~$ sudo cat /proc/$(pgrep mediamtx)/cwd/mediamtx.yml | grep -E "rtspAddress|paths:" -A 10
+rtspAddress: :8554
+# Address of the TCP/TLS/RTSPS listener. This is needed only when encryption is "strict" or "optional".
+rtspsAddress: :8322
+# Address of the UDP/RTP listener. This is needed only when "udp" is in rtspTransports.
+rtpAddress: :8000
+# Address of the UDP/RTCP listener. This is needed only when "udp" is in rtspTransports.
+rtcpAddress: :8001
+# IP range of all UDP-multicast listeners. This is needed only when "multicast" is in rtspTransports.
+multicastIPRange: 224.1.0.0/16
+# Port of all UDP-multicast/RTP listeners. This is needed only when "multicast" is in rtspTransports.
+multicastRTPPort: 8002
+--
+paths:
+  # example:
+  # my_camera:
+  #   source: rtsp://my_camera
+
+  # Settings under path "all_others" are applied to all paths that
+  # do not match another entry.
+  all_others:
+firefly@firefly:~$ cat /opt/app_launch/start_push_video.sh
+#!/bin/bash
+
+# 设备路径
+DEVICE="/dev/video11"
+
+# 循环检查设备是否存在
+while true; do
+    if [ -e "$DEVICE" ]; then
+        echo "设备 $DEVICE 已存在。"
+        break
+    else
+        echo "设备 $DEVICE 不存在，等待 1 秒后重试..."
+        sleep 1
+    fi
+done
+
+# 设备存在后执行的命令
+echo "设备已准备好，可以执行后续操作。"
+
+sleep 5
+
+video_stream
+firefly@firefly:~$ cat /opt/app_launch/start_push_ffmedia.sh
+#!/bin/bash
+
+# 设备路径
+DEVICE="/dev/video11"
+
+# 循环检查设备是否存在
+while true; do
+    if [ -e "$DEVICE" ]; then
+        echo "设备 $DEVICE 已存在。"
+        break
+    else
+        echo "设备 $DEVICE 不存在，等待 1 秒后重试..."
+        sleep 1
+    fi
+done
+
+# 设备存在后执行的命令
+echo "设备已准备好，可以执行后续操作。"
+
+v4l2-ctl -d /dev/video11 --set-fmt-video=width=1920,height=1080,pixelformat=NV12
+
+export IMAGE_FILTER=3
+export PUSH_IMAGE_TYPE=4
+#    jpg h264 shm
+# 7*: 1    1   1
+# 6 : 1    1   0
+# 5 : 1    0   1
+# 4 : 1    0   0
+# 3 : 0    1   1
+# 2 : 0    1   0
+# 1 : 0    0   1
+
+ffmedia_stream /dev/video11 -e h264 -o 1920x1080 --push_type rtsp -p 8554 --rtsp_transport tcp --inputfmt nv12 --outputfmt nv12
+firefly@firefly:~$ ROS_LOG_DIR=/tmp bash -c "source /opt/ros/humble/setup.bash && \
+  ros2 topic info /cmd_vel && \
+  ros2 topic info /mode_switch_cmd && \
+  ros2 topic info /joint_states/mc"
+Type: geometry_msgs/msg/Twist
+Publisher count: 1
+Subscription count: 1
+Type: std_msgs/msg/Int32
+Publisher count: 0
+Subscription count: 1
+Type: sensor_msgs/msg/JointState
+Publisher count: 1
+Subscription count: 0
+firefly@firefly:~$ grep -rn "publishing to path" /userdata/log/ 2>/dev/null || sudo journalctl -u robot-launch | grep -i "publishing" | tail -n 5
+firefly@firefly:~$
